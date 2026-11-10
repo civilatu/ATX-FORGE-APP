@@ -1,0 +1,45 @@
+'use client';
+
+import React, { useState } from 'react';
+import { AppProvider, useApp } from '../context/AppContext';
+import { Header } from '../components/Header';
+import { DashboardView } from '../components/DashboardView';
+import { BlueprintView } from '../components/BlueprintView';
+import { StudioView } from '../components/StudioView';
+import { DatabaseView } from '../components/DatabaseView';
+import { SettingsView } from '../components/SettingsView';
+import { NewProjectModal } from '../components/NewProjectModal';
+
+function MainAppShell() {
+  const { currentView } = useApp();
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  return (
+    <div className="min-h-screen bg-slate-950 flex flex-col font-sans selection:bg-brand-500 selection:text-white">
+      {/* Top Application Header */}
+      <Header onOpenNewProjectModal={() => setIsModalOpen(true)} />
+
+      {/* Main Workspace Body */}
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+        {currentView === 'dashboard' && (
+          <DashboardView onOpenNewProjectModal={() => setIsModalOpen(true)} />
+        )}
+        {currentView === 'blueprint' && <BlueprintView />}
+        {currentView === 'studio' && <StudioView />}
+        {currentView === 'database' && <DatabaseView />}
+        {currentView === 'settings' && <SettingsView />}
+      </main>
+
+      {/* New Project Modal */}
+      <NewProjectModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
+    </div>
+  );
+}
+
+export default function Home() {
+  return (
+    <AppProvider>
+      <MainAppShell />
+    </AppProvider>
+  );
+}

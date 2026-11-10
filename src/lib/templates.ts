@@ -1,0 +1,338 @@
+import { ProjectBlueprint, AppCategory } from '../types';
+
+export interface ProjectTemplate {
+  id: string;
+  name: string;
+  category: AppCategory;
+  tagline: string;
+  description: string;
+  badge: string;
+  blueprint: ProjectBlueprint;
+}
+
+export const PILOT_TEMPLATES: ProjectTemplate[] = [
+  {
+    id: 'passmaster-cbt',
+    name: 'PASSMASTER CBT',
+    category: 'school_cbt',
+    tagline: 'High-Performance Computer-Based Testing & Examination Platform',
+    badge: 'Pilot 1',
+    description: 'Timed online exams, automated grading, question bank management, and real-time student performance analytics.',
+    blueprint: {
+      appName: 'PASSMASTER CBT',
+      tagline: 'Master Any Exam with Timed Computer-Based Assessments',
+      targetAudience: ['Schools & Colleges', 'Students', 'Exam Centers', 'Corporate Recruiters'],
+      category: 'school_cbt',
+      summary: 'A robust CBT engine equipped with real-time test countdowns, anti-cheat randomized question banks, automatic scoring, and comprehensive candidate performance analytics.',
+      features: [
+        {
+          id: 'feat-1',
+          title: 'Timed Exam Simulation Engine',
+          description: 'Custom countdown timers, auto-submission on timeout, and distraction prevention.',
+          priority: 'must_have',
+          complexity: 'medium',
+          status: 'planned',
+        },
+        {
+          id: 'feat-2',
+          title: 'Question Bank & Media Support',
+          description: 'Categorized questions by subject, difficulty, and question type (multiple choice, true/false, short answer).',
+          priority: 'must_have',
+          complexity: 'high',
+          status: 'planned',
+        },
+        {
+          id: 'feat-3',
+          title: 'Instant Grading & Result Slip',
+          description: 'Automated grading with instant answer breakdown, printable result slips, and percentage scoring.',
+          priority: 'must_have',
+          complexity: 'low',
+          status: 'planned',
+        },
+        {
+          id: 'feat-4',
+          title: 'Candidate Analytics Dashboard',
+          description: 'Subject-wise strengths, historical trends, and class percentile rankings.',
+          priority: 'should_have',
+          complexity: 'medium',
+          status: 'planned',
+        },
+      ],
+      databaseSchema: [
+        {
+          id: 'tbl-exams',
+          name: 'exams',
+          description: 'Stores scheduled and practice tests',
+          fields: [
+            { id: 'f-1', name: 'id', type: 'string', required: true, isPrimary: true },
+            { id: 'f-2', name: 'title', type: 'string', required: true },
+            { id: 'f-3', name: 'durationMinutes', type: 'number', required: true, defaultValue: '60' },
+            { id: 'f-4', name: 'passPercentage', type: 'number', required: true, defaultValue: '50' },
+            { id: 'f-5', name: 'isActive', type: 'boolean', required: true, defaultValue: 'true' },
+          ],
+        },
+        {
+          id: 'tbl-questions',
+          name: 'questions',
+          description: 'Test questions with choices and answer keys',
+          fields: [
+            { id: 'f-6', name: 'id', type: 'string', required: true, isPrimary: true },
+            { id: 'f-7', name: 'examId', type: 'relation', relationTo: 'exams.id', required: true },
+            { id: 'f-8', name: 'questionText', type: 'string', required: true },
+            { id: 'f-9', name: 'options', type: 'json', required: true },
+            { id: 'f-10', name: 'correctAnswer', type: 'string', required: true },
+          ],
+        },
+        {
+          id: 'tbl-results',
+          name: 'results',
+          description: 'Candidate exam attempts and final scores',
+          fields: [
+            { id: 'f-11', name: 'id', type: 'string', required: true, isPrimary: true },
+            { id: 'f-12', name: 'studentName', type: 'string', required: true },
+            { id: 'f-13', name: 'examId', type: 'relation', relationTo: 'exams.id', required: true },
+            { id: 'f-14', name: 'score', type: 'number', required: true },
+            { id: 'f-15', name: 'passed', type: 'boolean', required: true },
+            { id: 'f-16', name: 'submittedAt', type: 'date', required: true },
+          ],
+        },
+      ],
+      designTheme: {
+        primaryColor: '#0e8ce9',
+        secondaryColor: '#0f172a',
+        styleDirection: 'Academic & Modern High-Contrast Focus',
+        fontFamily: 'Inter',
+      },
+      navigation: [
+        { label: 'Exam Portal', path: '/portal', icon: 'BookOpen' },
+        { label: 'Active Tests', path: '/exams', icon: 'Clock' },
+        { label: 'Question Bank', path: '/questions', icon: 'Database' },
+        { label: 'Scoreboard', path: '/results', icon: 'Award' },
+      ],
+      isApproved: true,
+      approvedAt: new Date().toISOString(),
+    },
+  },
+  {
+    id: 'ats-fashion-studio',
+    name: 'ATS Fashion Studio',
+    category: 'fashion_ecommerce',
+    tagline: 'Custom Bespoke Fashion & Tailoring Management System',
+    badge: 'Pilot 2',
+    description: 'Client measurement vaults, design catalogs, fabric tracking, and bespoke tailoring order pipelines.',
+    blueprint: {
+      appName: 'ATS Fashion Studio',
+      tagline: 'Elegance Redefined: Tailored Couture & Client Order Tracking',
+      targetAudience: ['Fashion Designers', 'Tailoring Houses', 'Couture Clients', 'Boutique Stores'],
+      category: 'fashion_ecommerce',
+      summary: 'A luxury bespoke tailoring management application providing client digital measurement vaults, bespoke order milestone tracking, catalog browsing, and fabric inventory.',
+      features: [
+        {
+          id: 'f-f1',
+          title: 'Client Digital Measurement Vault',
+          description: 'Store precise body measurements (chest, waist, hip, inseam, sleeve) with fit preferences and photo references.',
+          priority: 'must_have',
+          complexity: 'medium',
+          status: 'planned',
+        },
+        {
+          id: 'f-f2',
+          title: 'Bespoke Order Workflow Pipeline',
+          description: 'Kanban view tracking orders from Consultation -> Pattern Cutting -> First Fitting -> Final Delivery.',
+          priority: 'must_have',
+          complexity: 'medium',
+          status: 'planned',
+        },
+        {
+          id: 'f-f3',
+          title: 'Lookbook & Style Catalog',
+          description: 'Showcase seasonal ready-to-wear collections and customizable bespoke design samples.',
+          priority: 'must_have',
+          complexity: 'low',
+          status: 'planned',
+        },
+      ],
+      databaseSchema: [
+        {
+          id: 'tbl-clients',
+          name: 'clients',
+          description: 'VIP fashion clients and measurement records',
+          fields: [
+            { id: 'cf-1', name: 'id', type: 'string', required: true, isPrimary: true },
+            { id: 'cf-2', name: 'fullName', type: 'string', required: true },
+            { id: 'cf-3', name: 'phone', type: 'string', required: true },
+            { id: 'cf-4', name: 'measurements', type: 'json', required: true },
+          ],
+        },
+        {
+          id: 'tbl-orders',
+          name: 'orders',
+          description: 'Bespoke fashion commissions and delivery milestones',
+          fields: [
+            { id: 'of-1', name: 'id', type: 'string', required: true, isPrimary: true },
+            { id: 'of-2', name: 'clientId', type: 'relation', relationTo: 'clients.id', required: true },
+            { id: 'of-3', name: 'designTitle', type: 'string', required: true },
+            { id: 'of-4', name: 'stage', type: 'string', required: true, defaultValue: 'Consultation' },
+            { id: 'of-5', name: 'priceUSD', type: 'number', required: true },
+            { id: 'of-6', name: 'fittingDate', type: 'date', required: false },
+          ],
+        },
+      ],
+      designTheme: {
+        primaryColor: '#c5a059',
+        secondaryColor: '#121212',
+        styleDirection: 'Luxury Gold & Obsidian Minimalist',
+        fontFamily: 'Playfair Display',
+      },
+      navigation: [
+        { label: 'Studio Dashboard', path: '/dashboard', icon: 'Sparkles' },
+        { label: 'Client Vault', path: '/clients', icon: 'Users' },
+        { label: 'Order Pipeline', path: '/orders', icon: 'Scissors' },
+        { label: 'Lookbook', path: '/lookbook', icon: 'Image' },
+      ],
+      isApproved: true,
+      approvedAt: new Date().toISOString(),
+    },
+  },
+  {
+    id: 'atx-market',
+    name: 'ATX Market',
+    category: 'marketplace',
+    tagline: 'Multi-Vendor Marketplace & Digital Commerce Hub',
+    badge: 'Pilot 3',
+    description: 'Vendor storefronts, product catalog, cart & checkout, customer reviews, and order fulfillment.',
+    blueprint: {
+      appName: 'ATX Market',
+      tagline: 'Connect Buyers & Verified Independent Sellers',
+      targetAudience: ['Shoppers', 'Vendor Merchants', 'Delivery Couriers', 'Market Administrators'],
+      category: 'marketplace',
+      summary: 'A high-converting multi-vendor e-commerce platform allowing sellers to launch storefronts, manage inventory, and process orders with buyer checkout.',
+      features: [
+        {
+          id: 'm-f1',
+          title: 'Storefront & Product Catalog',
+          description: 'Search, category filtering, product variants (size/color), and high-resolution galleries.',
+          priority: 'must_have',
+          complexity: 'medium',
+          status: 'planned',
+        },
+        {
+          id: 'm-f2',
+          title: 'Interactive Cart & Order Checkout',
+          description: 'Cart drawer, order total calculations, coupon codes, and shipping selection.',
+          priority: 'must_have',
+          complexity: 'medium',
+          status: 'planned',
+        },
+        {
+          id: 'm-f3',
+          title: 'Vendor Portal & Stock Management',
+          description: 'Vendors can list products, track sales revenue, and manage order shipments.',
+          priority: 'should_have',
+          complexity: 'high',
+          status: 'planned',
+        },
+      ],
+      databaseSchema: [
+        {
+          id: 'tbl-products',
+          name: 'products',
+          description: 'Listed marketplace inventory items',
+          fields: [
+            { id: 'pf-1', name: 'id', type: 'string', required: true, isPrimary: true },
+            { id: 'pf-2', name: 'title', type: 'string', required: true },
+            { id: 'pf-3', name: 'price', type: 'number', required: true },
+            { id: 'pf-4', name: 'stockCount', type: 'number', required: true },
+            { id: 'pf-5', name: 'category', type: 'string', required: true },
+          ],
+        },
+        {
+          id: 'tbl-orders-mkt',
+          name: 'market_orders',
+          description: 'Customer purchases and shipment status',
+          fields: [
+            { id: 'mo-1', name: 'id', type: 'string', required: true, isPrimary: true },
+            { id: 'mo-2', name: 'customerEmail', type: 'string', required: true },
+            { id: 'mo-3', name: 'totalAmount', type: 'number', required: true },
+            { id: 'mo-4', name: 'status', type: 'string', required: true, defaultValue: 'Processing' },
+          ],
+        },
+      ],
+      designTheme: {
+        primaryColor: '#10b981',
+        secondaryColor: '#0f172a',
+        styleDirection: 'Crisp Emerald Modern Commerce',
+        fontFamily: 'Inter',
+      },
+      navigation: [
+        { label: 'Shop', path: '/shop', icon: 'ShoppingBag' },
+        { label: 'Cart', path: '/cart', icon: 'ShoppingCart' },
+        { label: 'Vendor Hub', path: '/vendor', icon: 'Store' },
+      ],
+      isApproved: true,
+      approvedAt: new Date().toISOString(),
+    },
+  },
+  {
+    id: 'atx-tech-corp',
+    name: 'ATX Technologies Corporate',
+    category: 'business',
+    tagline: 'Modern Corporate Website & Enterprise Services Showcase',
+    badge: 'Pilot 4',
+    description: 'Dynamic company showcase, service offerings, client testimonials, case studies, and contact inquiry capture.',
+    blueprint: {
+      appName: 'ATX Technologies',
+      tagline: 'Pioneering AI & Intelligent Software Solutions',
+      targetAudience: ['Enterprises', 'Business Partners', 'Prospective Clients', 'Investors'],
+      category: 'business',
+      summary: 'A sleek, high-conversion enterprise website highlighting products, customer case studies, inquiry capture pipelines, and thought leadership articles.',
+      features: [
+        {
+          id: 't-f1',
+          title: 'Hero Presentation & Service Cards',
+          description: 'Interactive solution grid with dynamic animations and key value metrics.',
+          priority: 'must_have',
+          complexity: 'low',
+          status: 'planned',
+        },
+        {
+          id: 't-f2',
+          title: 'Lead Capture & Consultation Request',
+          description: 'Structured contact form with automated email notification and pipeline logging.',
+          priority: 'must_have',
+          complexity: 'low',
+          status: 'planned',
+        },
+      ],
+      databaseSchema: [
+        {
+          id: 'tbl-inquiries',
+          name: 'inquiries',
+          description: 'Contact submissions from potential enterprise clients',
+          fields: [
+            { id: 'inq-1', name: 'id', type: 'string', required: true, isPrimary: true },
+            { id: 'inq-2', name: 'name', type: 'string', required: true },
+            { id: 'inq-3', name: 'email', type: 'string', required: true },
+            { id: 'inq-4', name: 'serviceInterest', type: 'string', required: true },
+            { id: 'inq-5', name: 'message', type: 'string', required: true },
+            { id: 'inq-6', name: 'receivedAt', type: 'date', required: true },
+          ],
+        },
+      ],
+      designTheme: {
+        primaryColor: '#0284c7',
+        secondaryColor: '#0b0f19',
+        styleDirection: 'Corporate Deep Navy & Electric Sky',
+        fontFamily: 'Inter',
+      },
+      navigation: [
+        { label: 'Overview', path: '/home', icon: 'Home' },
+        { label: 'Solutions', path: '/solutions', icon: 'Layers' },
+        { label: 'Case Studies', path: '/cases', icon: 'FileText' },
+        { label: 'Contact Us', path: '/contact', icon: 'Mail' },
+      ],
+      isApproved: true,
+      approvedAt: new Date().toISOString(),
+    },
+  },
+];
