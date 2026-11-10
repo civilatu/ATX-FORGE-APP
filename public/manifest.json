@@ -1,0 +1,18 @@
+{
+  "name": "ATX AppForge",
+  "short_name": "AppForge",
+  "description": "AI-Powered Full-Stack Application Development Platform",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090d16",
+  "theme_color": "#0e8ce9",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

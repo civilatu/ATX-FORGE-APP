@@ -16,11 +16,13 @@ import { BetaLaunchView } from '../components/BetaLaunchView';
 import { SettingsView } from '../components/SettingsView';
 import { NewProjectModal } from '../components/NewProjectModal';
 import { BillingModal } from '../components/BillingModal';
+import { InstallAppModal } from '../components/InstallAppModal';
 
 function MainAppShell() {
   const { currentView } = useApp();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isBillingOpen, setIsBillingOpen] = useState(false);
+  const [isInstallOpen, setIsInstallOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-slate-950 flex flex-col font-sans selection:bg-brand-500 selection:text-white">
@@ -28,6 +30,7 @@ function MainAppShell() {
       <Header
         onOpenNewProjectModal={() => setIsModalOpen(true)}
         onOpenBillingModal={() => setIsBillingOpen(true)}
+        onOpenInstallModal={() => setIsInstallOpen(true)}
       />
 
       {/* Main Workspace Body */}
@@ -52,6 +55,13 @@ function MainAppShell() {
 
       {/* Commercial Plans & Billing Modal */}
       <BillingModal isOpen={isBillingOpen} onClose={() => setIsBillingOpen(false)} />
+
+      {/* Mobile Install QR Modal */}
+      <InstallAppModal
+        isOpen={isInstallOpen}
+        onClose={() => setIsInstallOpen(false)}
+        networkIp="10.219.249.144"
+      />
     </div>
   );
 }

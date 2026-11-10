@@ -20,16 +20,19 @@ import {
   Award,
   ShieldCheck,
   Rocket,
+  QrCode,
 } from 'lucide-react';
 
 interface HeaderProps {
   onOpenNewProjectModal: () => void;
   onOpenBillingModal: () => void;
+  onOpenInstallModal: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
   onOpenNewProjectModal,
   onOpenBillingModal,
+  onOpenInstallModal,
 }) => {
   const {
     projects,
@@ -102,7 +105,7 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* Navigation Tabs (Scrollable) */}
-        <nav className="flex items-center gap-1 overflow-x-auto py-1 max-w-[720px] scrollbar-none">
+        <nav className="flex items-center gap-1 overflow-x-auto py-1 max-w-[650px] scrollbar-none">
           {navItems.map((item) => {
             const isActive = currentView === item.id;
             return (
@@ -122,8 +125,18 @@ export const Header: React.FC<HeaderProps> = ({
           })}
         </nav>
 
-        {/* Right Section: Token Usage & New Project Action */}
+        {/* Right Section: Mobile Install Trigger & Actions */}
         <div className="flex items-center gap-2 shrink-0">
+          {/* Phone Install QR Trigger */}
+          <button
+            onClick={onOpenInstallModal}
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 hover:bg-emerald-500/20 text-emerald-400 text-xs font-bold transition-all shadow-sm"
+            title="Scan QR code to install on phone"
+          >
+            <QrCode className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Phone App</span>
+          </button>
+
           {/* AI Usage & Upgrade Trigger */}
           <button
             onClick={onOpenBillingModal}
