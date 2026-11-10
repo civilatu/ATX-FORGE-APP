@@ -30,7 +30,7 @@ export interface DatabaseField {
   type: 'string' | 'number' | 'boolean' | 'date' | 'json' | 'relation';
   required: boolean;
   isPrimary?: boolean;
-  relationTo?: string; // e.g. "users.id"
+  relationTo?: string;
   defaultValue?: string;
 }
 
@@ -62,7 +62,7 @@ export interface ProjectBlueprint {
   designTheme: {
     primaryColor: string;
     secondaryColor: string;
-    styleDirection: string; // e.g., 'Modern Navy & Gold' or 'Clean Minimalist'
+    styleDirection: string;
     fontFamily: string;
   };
   navigation: { label: string; path: string; icon: string }[];
@@ -86,6 +86,35 @@ export interface DeploymentDetails {
   environment: 'development' | 'production';
 }
 
+export interface CrossPlatformConfig {
+  bundleId: string;
+  version: string;
+  buildNumber: number;
+  androidEnabled: boolean;
+  iosEnabled: boolean;
+  windowsEnabled: boolean;
+  macEnabled: boolean;
+  linuxEnabled: boolean;
+  pwaEnabled: boolean;
+  splashColor: string;
+}
+
+export interface TeamMember {
+  id: string;
+  name: string;
+  email: string;
+  role: 'owner' | 'admin' | 'developer' | 'designer' | 'viewer';
+  joinedAt: string;
+}
+
+export interface AuditLog {
+  id: string;
+  user: string;
+  action: string;
+  timestamp: string;
+  type: 'schema' | 'code' | 'deploy' | 'blueprint' | 'member';
+}
+
 export interface Project {
   id: string;
   name: string;
@@ -97,8 +126,24 @@ export interface Project {
   blueprint?: ProjectBlueprint;
   files: GeneratedAppFile[];
   deployment?: DeploymentDetails;
+  crossPlatform?: CrossPlatformConfig;
+  team?: TeamMember[];
+  auditLogs?: AuditLog[];
   starred?: boolean;
   folder?: string;
+}
+
+export interface MarketplaceItem {
+  id: string;
+  name: string;
+  category: AppCategory;
+  tagline: string;
+  description: string;
+  author: string;
+  isVerified: boolean;
+  rating: number;
+  clonesCount: number;
+  blueprint: ProjectBlueprint;
 }
 
 export interface ChatMessage {

@@ -14,6 +14,9 @@ import {
   ChevronDown,
   Cpu,
   Zap,
+  Smartphone,
+  Users,
+  Store,
 } from 'lucide-react';
 
 interface HeaderProps {
@@ -36,10 +39,13 @@ export const Header: React.FC<HeaderProps> = ({
 
   const navItems: { id: ActiveView; label: string; icon: React.ReactNode }[] = [
     { id: 'dashboard', label: 'Dashboard', icon: <FolderGit2 className="w-4 h-4" /> },
-    { id: 'blueprint', label: 'Plan & Blueprint', icon: <Sparkles className="w-4 h-4" /> },
-    { id: 'studio', label: 'Studio & Preview', icon: <FileCode2 className="w-4 h-4" /> },
-    { id: 'database', label: 'Database Vault', icon: <Database className="w-4 h-4" /> },
-    { id: 'settings', label: 'AI & Settings', icon: <Sliders className="w-4 h-4" /> },
+    { id: 'blueprint', label: 'Blueprint', icon: <Sparkles className="w-4 h-4" /> },
+    { id: 'studio', label: 'Studio', icon: <FileCode2 className="w-4 h-4" /> },
+    { id: 'database', label: 'Database', icon: <Database className="w-4 h-4" /> },
+    { id: 'crossplatform', label: 'Cross-Platform', icon: <Smartphone className="w-4 h-4" /> },
+    { id: 'team', label: 'Team & RBAC', icon: <Users className="w-4 h-4" /> },
+    { id: 'marketplace', label: 'Marketplace', icon: <Store className="w-4 h-4" /> },
+    { id: 'settings', label: 'Settings', icon: <Sliders className="w-4 h-4" /> },
   ];
 
   const percentUsed = Math.min(100, Math.round((settings.tokensUsed / settings.tokenBudget) * 100));
@@ -51,7 +57,7 @@ export const Header: React.FC<HeaderProps> = ({
         <div className="flex items-center gap-5">
           <button
             onClick={() => setCurrentView('dashboard')}
-            className="flex items-center gap-2.5 focus:outline-none group text-left"
+            className="flex items-center gap-2.5 focus:outline-none group text-left shrink-0"
           >
             <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 via-brand-500 to-sky-400 p-0.5 shadow-lg group-hover:scale-105 transition-all">
               <div className="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
@@ -67,17 +73,16 @@ export const Header: React.FC<HeaderProps> = ({
                   v1.0
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400 hidden sm:block">AI Application Platform</p>
             </div>
           </button>
 
           {/* Active Project Dropdown Switcher */}
-          <div className="hidden md:flex items-center pl-4 border-l border-slate-800">
+          <div className="hidden xl:flex items-center pl-4 border-l border-slate-800">
             <div className="relative group">
               <select
                 value={activeProjectId || ''}
                 onChange={(e) => setActiveProjectId(e.target.value)}
-                className="appearance-none bg-slate-900 border border-slate-800 text-slate-200 text-xs font-medium rounded-lg pl-3 pr-8 py-1.5 hover:border-slate-700 focus:outline-none focus:ring-1 focus:ring-brand-500 cursor-pointer max-w-[200px] truncate"
+                className="appearance-none bg-slate-900 border border-slate-800 text-slate-200 text-xs font-medium rounded-lg pl-3 pr-8 py-1.5 hover:border-slate-700 focus:outline-none focus:ring-1 focus:ring-brand-500 cursor-pointer max-w-[180px] truncate"
               >
                 {projects.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -91,14 +96,14 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* Navigation Tabs */}
-        <nav className="flex items-center gap-1 overflow-x-auto py-1">
+        <nav className="flex items-center gap-1 overflow-x-auto py-1 max-w-[650px]">
           {navItems.map((item) => {
             const isActive = currentView === item.id;
             return (
               <button
                 key={item.id}
                 onClick={() => setCurrentView(item.id)}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
                   isActive
                     ? 'bg-brand-600/20 text-brand-400 border border-brand-500/30 shadow-sm'
                     : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
@@ -112,7 +117,7 @@ export const Header: React.FC<HeaderProps> = ({
         </nav>
 
         {/* Right Section: Token Usage & New Project Action */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 shrink-0">
           {/* AI Usage & Upgrade Trigger */}
           <button
             onClick={onOpenBillingModal}
@@ -122,9 +127,9 @@ export const Header: React.FC<HeaderProps> = ({
             <Zap className="w-3.5 h-3.5 text-amber-400 group-hover:scale-110 transition-transform" />
             <div className="flex flex-col items-start leading-none gap-0.5">
               <span className="text-[10px] text-slate-400 font-medium">
-                {(settings.tokensUsed / 1000).toFixed(1)}k / {(settings.tokenBudget / 1000).toFixed(0)}k
+                {(settings.tokensUsed / 1000).toFixed(1)}k
               </span>
-              <div className="w-16 h-1 bg-slate-800 rounded-full overflow-hidden">
+              <div className="w-12 h-1 bg-slate-800 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-brand-500 rounded-full transition-all"
                   style={{ width: `${percentUsed}%` }}

@@ -7,6 +7,9 @@ import { DashboardView } from '../components/DashboardView';
 import { BlueprintView } from '../components/BlueprintView';
 import { StudioView } from '../components/StudioView';
 import { DatabaseView } from '../components/DatabaseView';
+import { CrossPlatformView } from '../components/CrossPlatformView';
+import { TeamCollaborationView } from '../components/TeamCollaborationView';
+import { MarketplaceView } from '../components/MarketplaceView';
 import { SettingsView } from '../components/SettingsView';
 import { NewProjectModal } from '../components/NewProjectModal';
 import { BillingModal } from '../components/BillingModal';
@@ -32,6 +35,9 @@ function MainAppShell() {
         {currentView === 'blueprint' && <BlueprintView />}
         {currentView === 'studio' && <StudioView />}
         {currentView === 'database' && <DatabaseView />}
+        {currentView === 'crossplatform' && <CrossPlatformView />}
+        {currentView === 'team' && <TeamCollaborationView />}
+        {currentView === 'marketplace' && <MarketplaceView />}
         {currentView === 'settings' && <SettingsView />}
       </main>
 

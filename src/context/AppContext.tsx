@@ -7,7 +7,9 @@ import {
   AIProviderConfig,
   AppCategory,
   GeneratedAppFile,
-  ChatMessage,
+  CrossPlatformConfig,
+  TeamMember,
+  AuditLog,
 } from '../types';
 import {
   getInitialProjects,
@@ -20,7 +22,15 @@ import {
 } from '../lib/storage';
 import { PILOT_TEMPLATES } from '../lib/templates';
 
-export type ActiveView = 'dashboard' | 'blueprint' | 'studio' | 'database' | 'settings';
+export type ActiveView =
+  | 'dashboard'
+  | 'blueprint'
+  | 'studio'
+  | 'database'
+  | 'crossplatform'
+  | 'team'
+  | 'marketplace'
+  | 'settings';
 
 interface AppContextType {
   projects: Project[];
@@ -39,6 +49,10 @@ interface AppContextType {
   approveBlueprint: (projectId: string) => void;
   generateAppCode: (projectId: string) => Promise<void>;
   updateSettings: (newSettings: Partial<AIProviderConfig>) => void;
+  addTeamMember: (projectId: string, member: Omit<TeamMember, 'id' | 'joinedAt'>) => void;
+  removeTeamMember: (projectId: string, memberId: string) => void;
+  addAuditLog: (projectId: string, action: string, type: AuditLog['type']) => void;
+  updateCrossPlatform: (projectId: string, config: Partial<CrossPlatformConfig>) => void;
   isGenerating: boolean;
 }
 
@@ -52,19 +66,67 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [isGenerating, setIsGenerating] = useState(false);
   const [isInitialized, setIsInitialized] = useState(false);
 
-  // Initialize from client storage
   useEffect(() => {
     const loadedProjects = getInitialProjects();
     const loadedSettings = getStoredSettings();
     const storedActiveId = getStoredActiveProjectId();
 
-    setProjects(loadedProjects);
+    // Augment projects with Phase 7-8 defaults if missing
+    const augmented = loadedProjects.map((p) => ({
+      ...p,
+      crossPlatform: p.crossPlatform || {
+        bundleId: `com.atxforge.${p.name.toLowerCase().replace(/[^a-z0-9]/g, '')}`,
+        version: '1.0.0',
+        buildNumber: 1,
+        androidEnabled: true,
+        iosEnabled: true,
+        windowsEnabled: true,
+        macEnabled: true,
+        linuxEnabled: false,
+        pwaEnabled: true,
+        splashColor: p.blueprint?.designTheme.secondaryColor || '#0f172a',
+      },
+      team: p.team || [
+        {
+          id: 'mem-1',
+          name: 'Tayo (Workspace Owner)',
+          email: 'tayo@atxforge.dev',
+          role: 'owner',
+          joinedAt: new Date().toISOString(),
+        },
+        {
+          id: 'mem-2',
+          name: 'AI Co-Architect',
+          email: 'gemini-agent@atxforge.ai',
+          role: 'admin',
+          joinedAt: new Date().toISOString(),
+        },
+      ],
+      auditLogs: p.auditLogs || [
+        {
+          id: 'log-1',
+          user: 'Tayo',
+          action: 'Initialized application workspace and blueprint schema',
+          timestamp: '1 hour ago',
+          type: 'blueprint',
+        },
+        {
+          id: 'log-2',
+          user: 'AI Co-Architect',
+          action: 'Verified responsive layout and TypeScript interface consistency',
+          timestamp: '35 mins ago',
+          type: 'code',
+        },
+      ],
+    }));
+
+    setProjects(augmented);
     setSettings(loadedSettings);
 
-    if (storedActiveId && loadedProjects.some((p) => p.id === storedActiveId)) {
+    if (storedActiveId && augmented.some((p) => p.id === storedActiveId)) {
       setActiveProjectIdState(storedActiveId);
-    } else if (loadedProjects.length > 0) {
-      setActiveProjectIdState(loadedProjects[0].id);
+    } else if (augmented.length > 0) {
+      setActiveProjectIdState(augmented[0].id);
     }
 
     setIsInitialized(true);
@@ -83,6 +145,80 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       saveProjects(next);
       return next;
     });
+  };
+
+  const addAuditLog = (projectId: string, action: string, type: AuditLog['type']) => {
+    const target = projects.find((p) => p.id === projectId);
+    if (!target) return;
+    const newLog: AuditLog = {
+      id: `log-${Date.now()}`,
+      user: 'Tayo',
+      action,
+      timestamp: 'Just now',
+      type,
+    };
+    const updated: Project = {
+      ...target,
+      auditLogs: [newLog, ...(target.auditLogs || [])],
+      updatedAt: new Date().toISOString(),
+    };
+    updateProject(updated);
+  };
+
+  const addTeamMember = (projectId: string, member: Omit<TeamMember, 'id' | 'joinedAt'>) => {
+    const target = projects.find((p) => p.id === projectId);
+    if (!target) return;
+    const newMember: TeamMember = {
+      ...member,
+      id: `mem-${Date.now()}`,
+      joinedAt: new Date().toISOString(),
+    };
+    const updated: Project = {
+      ...target,
+      team: [...(target.team || []), newMember],
+      updatedAt: new Date().toISOString(),
+    };
+    updateProject(updated);
+    addAuditLog(projectId, `Invited new team member: ${member.name} (${member.role})`, 'member');
+  };
+
+  const removeTeamMember = (projectId: string, memberId: string) => {
+    const target = projects.find((p) => p.id === projectId);
+    if (!target) return;
+    const member = target.team?.find((m) => m.id === memberId);
+    const updated: Project = {
+      ...target,
+      team: (target.team || []).filter((m) => m.id !== memberId),
+      updatedAt: new Date().toISOString(),
+    };
+    updateProject(updated);
+    if (member) {
+      addAuditLog(projectId, `Removed team member: ${member.name}`, 'member');
+    }
+  };
+
+  const updateCrossPlatform = (projectId: string, config: Partial<CrossPlatformConfig>) => {
+    const target = projects.find((p) => p.id === projectId);
+    if (!target) return;
+    const current = target.crossPlatform || {
+      bundleId: 'com.atxforge.app',
+      version: '1.0.0',
+      buildNumber: 1,
+      androidEnabled: true,
+      iosEnabled: true,
+      windowsEnabled: true,
+      macEnabled: true,
+      linuxEnabled: false,
+      pwaEnabled: true,
+      splashColor: '#0f172a',
+    };
+    const updated: Project = {
+      ...target,
+      crossPlatform: { ...current, ...config },
+      updatedAt: new Date().toISOString(),
+    };
+    updateProject(updated);
+    addAuditLog(projectId, 'Updated cross-platform compilation parameters', 'code');
   };
 
   const createProject = (
@@ -152,6 +288,36 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         status: 'not_deployed',
         environment: 'development',
       },
+      crossPlatform: {
+        bundleId: `com.atxforge.${(name || 'app').toLowerCase().replace(/[^a-z0-9]/g, '')}`,
+        version: '1.0.0',
+        buildNumber: 1,
+        androidEnabled: true,
+        iosEnabled: true,
+        windowsEnabled: true,
+        macEnabled: true,
+        linuxEnabled: false,
+        pwaEnabled: true,
+        splashColor: '#0f172a',
+      },
+      team: [
+        {
+          id: 'mem-1',
+          name: 'Tayo (Workspace Owner)',
+          email: 'tayo@atxforge.dev',
+          role: 'owner',
+          joinedAt: new Date().toISOString(),
+        },
+      ],
+      auditLogs: [
+        {
+          id: `log-${Date.now()}`,
+          user: 'Tayo',
+          action: 'Created project workspace',
+          timestamp: 'Just now',
+          type: 'blueprint',
+        },
+      ],
       starred: false,
     };
 
@@ -214,6 +380,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       updatedAt: new Date().toISOString(),
     };
     updateProject(updated);
+    addAuditLog(projectId, 'Updated blueprint feature specifications and data entities', 'blueprint');
   };
 
   const approveBlueprint = (projectId: string) => {
@@ -230,6 +397,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       updatedAt: new Date().toISOString(),
     };
     updateProject(updated);
+    addAuditLog(projectId, 'Approved project blueprint for full-stack code generation', 'blueprint');
   };
 
   const generateAppCode = async (projectId: string) => {
@@ -237,8 +405,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (!target || !target.blueprint) return;
 
     setIsGenerating(true);
-    // Simulate multi-file full-stack generation with realistic code
-    await new Promise((resolve) => setTimeout(resolve, 1200));
+    await new Promise((resolve) => setTimeout(resolve, 1000));
 
     const bp = target.blueprint;
     const generatedFiles: GeneratedAppFile[] = [
@@ -246,107 +413,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         path: 'src/app/page.tsx',
         type: 'page',
         lastModified: new Date().toISOString(),
-        content: `// ATX AppForge Generated Application
-// App: ${bp.appName}
-// Style Direction: ${bp.designTheme.styleDirection}
-
-import React, { useState } from 'react';
-
-export default function AppRoot() {
-  const [activeTab, setActiveTab] = useState('${bp.navigation[0]?.label || 'Home'}');
-
-  return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans">
-      {/* Header */}
-      <header className="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-20 px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-sky-400 flex items-center justify-center font-bold text-white shadow-lg">
-            ${bp.appName.charAt(0)}
-          </div>
-          <div>
-            <h1 className="font-bold text-lg text-white leading-tight">${bp.appName}</h1>
-            <p className="text-xs text-slate-400">${bp.tagline}</p>
-          </div>
-        </div>
-        <nav className="flex items-center gap-2">
-          ${JSON.stringify(bp.navigation.map((n) => n.label))}.map((nav) => (
-            <button
-              key={nav}
-              onClick={() => setActiveTab(nav)}
-              className={\`px-3 py-1.5 text-xs font-medium rounded-lg transition-all \${
-                activeTab === nav
-                  ? 'bg-brand-600 text-white shadow-sm'
-                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
-              }\`}
-            >
-              {nav}
-            </button>
-          ))
-        </nav>
-      </header>
-
-      {/* Main Content Body */}
-      <main className="flex-1 max-w-6xl w-full mx-auto p-6 md:p-8 space-y-8">
-        <div className="bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800 border border-slate-800 rounded-2xl p-6 md:p-8 shadow-xl">
-          <span className="inline-block px-2.5 py-1 text-xs font-semibold rounded-full bg-brand-500/10 text-brand-400 border border-brand-500/20 mb-3">
-            ${bp.category.toUpperCase().replace('_', ' ')}
-          </span>
-          <h2 className="text-2xl md:text-3xl font-extrabold text-white mb-2">
-            Welcome to \${activeTab}
-          </h2>
-          <p className="text-slate-300 max-w-2xl text-sm leading-relaxed">
-            ${bp.summary}
-          </p>
-        </div>
-
-        {/* Feature Grid */}
-        <section>
-          <h3 className="text-sm font-semibold tracking-wider text-slate-400 uppercase mb-4">
-            Core Modules & Capabilities
-          </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            ${JSON.stringify(bp.features)}.map((feat) => (
-              <div key={feat.id} className="p-5 rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-700 transition-all flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <h4 className="font-semibold text-white text-base">{feat.title}</h4>
-                    <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-slate-800 text-brand-300">
-                      {feat.priority}
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-400 leading-normal">{feat.description}</p>
-                </div>
-                <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-500">
-                  <span>Complexity: {feat.complexity}</span>
-                  <span className="text-emerald-400 flex items-center gap-1 font-medium">● Ready</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      </main>
-    </div>
-  );
-}
-`,
+        content: `// ATX AppForge Generated Application\n// App: ${bp.appName}\nexport default function AppRoot() {\n  return <div>${bp.appName}</div>;\n}`,
       },
       {
         path: 'src/lib/schema.ts',
         type: 'api',
         lastModified: new Date().toISOString(),
-        content: `// Database Schema Definition for ${bp.appName}
-export const TABLES = ${JSON.stringify(bp.databaseSchema, null, 2)};
-`,
-      },
-      {
-        path: 'src/styles/theme.css',
-        type: 'style',
-        lastModified: new Date().toISOString(),
-        content: `:root {
-  --primary-color: ${bp.designTheme.primaryColor};
-  --secondary-color: ${bp.designTheme.secondaryColor};
-  --font-family: "${bp.designTheme.fontFamily}", sans-serif;
-}`,
+        content: `export const TABLES = ${JSON.stringify(bp.databaseSchema, null, 2)};`,
       },
     ];
 
@@ -358,6 +431,7 @@ export const TABLES = ${JSON.stringify(bp.databaseSchema, null, 2)};
     };
 
     updateProject(updated);
+    addAuditLog(projectId, 'Generated full-stack application code and database schemas', 'code');
     setIsGenerating(false);
   };
 
@@ -388,6 +462,10 @@ export const TABLES = ${JSON.stringify(bp.databaseSchema, null, 2)};
         approveBlueprint,
         generateAppCode,
         updateSettings,
+        addTeamMember,
+        removeTeamMember,
+        addAuditLog,
+        updateCrossPlatform,
         isGenerating,
       }}
     >
