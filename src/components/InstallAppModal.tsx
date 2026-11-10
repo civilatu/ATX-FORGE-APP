@@ -18,25 +18,27 @@ interface InstallAppModalProps {
   isOpen: boolean;
   onClose: () => void;
   networkIp: string;
+  httpsUrl?: string;
 }
 
 export const InstallAppModal: React.FC<InstallAppModalProps> = ({
   isOpen,
   onClose,
   networkIp,
+  httpsUrl,
 }) => {
   const [copied, setCopied] = useState(false);
   const [activeDevice, setActiveDevice] = useState<'android' | 'iphone'>('android');
 
   if (!isOpen) return null;
 
-  const mobileUrl = `http://${networkIp}:3000`;
+  const targetUrl = httpsUrl || `http://${networkIp}:3000`;
   const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(
-    mobileUrl
+    targetUrl
   )}`;
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(mobileUrl);
+    navigator.clipboard.writeText(targetUrl);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
