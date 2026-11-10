@@ -61,7 +61,7 @@ function MainAppShell() {
         isOpen={isInstallOpen}
         onClose={() => setIsInstallOpen(false)}
         networkIp="10.219.249.144"
-        httpsUrl="https://atx-forge-5466.loca.lt"
+        httpsUrl="https://gentle-rat-64.loca.lt"
       />
     </div>
   );
