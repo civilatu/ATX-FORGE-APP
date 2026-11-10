@@ -13,16 +13,20 @@ import {
   Coins,
   ChevronDown,
   Cpu,
+  Zap,
 } from 'lucide-react';
 
 interface HeaderProps {
   onOpenNewProjectModal: () => void;
+  onOpenBillingModal: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ onOpenNewProjectModal }) => {
+export const Header: React.FC<HeaderProps> = ({
+  onOpenNewProjectModal,
+  onOpenBillingModal,
+}) => {
   const {
     projects,
-    activeProject,
     activeProjectId,
     setActiveProjectId,
     currentView,
@@ -41,7 +45,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenNewProjectModal }) => {
   const percentUsed = Math.min(100, Math.round((settings.tokensUsed / settings.tokenBudget) * 100));
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-800 bg-slate-950/90 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-slate-800 bg-slate-950/90 backdrop-blur-md">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         {/* Brand & Project Selector */}
         <div className="flex items-center gap-5">
@@ -109,13 +113,13 @@ export const Header: React.FC<HeaderProps> = ({ onOpenNewProjectModal }) => {
 
         {/* Right Section: Token Usage & New Project Action */}
         <div className="flex items-center gap-3">
-          {/* AI Usage Indicator */}
+          {/* AI Usage & Upgrade Trigger */}
           <button
-            onClick={() => setCurrentView('settings')}
-            title="View AI usage and key settings"
-            className="hidden lg:flex items-center gap-2 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 hover:border-slate-700 text-slate-300 text-xs transition-all"
+            onClick={onOpenBillingModal}
+            title="Manage Plan & AI Credits"
+            className="hidden lg:flex items-center gap-2 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 hover:border-slate-700 text-slate-300 text-xs transition-all group"
           >
-            <Cpu className="w-3.5 h-3.5 text-brand-400" />
+            <Zap className="w-3.5 h-3.5 text-amber-400 group-hover:scale-110 transition-transform" />
             <div className="flex flex-col items-start leading-none gap-0.5">
               <span className="text-[10px] text-slate-400 font-medium">
                 {(settings.tokensUsed / 1000).toFixed(1)}k / {(settings.tokenBudget / 1000).toFixed(0)}k
