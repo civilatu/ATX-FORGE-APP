@@ -10,6 +10,9 @@ import { DatabaseView } from '../components/DatabaseView';
 import { CrossPlatformView } from '../components/CrossPlatformView';
 import { TeamCollaborationView } from '../components/TeamCollaborationView';
 import { MarketplaceView } from '../components/MarketplaceView';
+import { BenchmarkTestView } from '../components/BenchmarkTestView';
+import { SelfHealingView } from '../components/SelfHealingView';
+import { BetaLaunchView } from '../components/BetaLaunchView';
 import { SettingsView } from '../components/SettingsView';
 import { NewProjectModal } from '../components/NewProjectModal';
 import { BillingModal } from '../components/BillingModal';
@@ -38,6 +41,9 @@ function MainAppShell() {
         {currentView === 'crossplatform' && <CrossPlatformView />}
         {currentView === 'team' && <TeamCollaborationView />}
         {currentView === 'marketplace' && <MarketplaceView />}
+        {currentView === 'benchmark' && <BenchmarkTestView />}
+        {currentView === 'selfhealing' && <SelfHealingView />}
+        {currentView === 'launch' && <BetaLaunchView />}
         {currentView === 'settings' && <SettingsView />}
       </main>
 

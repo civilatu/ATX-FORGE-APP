@@ -30,6 +30,9 @@ export type ActiveView =
   | 'crossplatform'
   | 'team'
   | 'marketplace'
+  | 'benchmark'
+  | 'selfhealing'
+  | 'launch'
   | 'settings';
 
 interface AppContextType {
@@ -71,7 +74,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const loadedSettings = getStoredSettings();
     const storedActiveId = getStoredActiveProjectId();
 
-    // Augment projects with Phase 7-8 defaults if missing
     const augmented = loadedProjects.map((p) => ({
       ...p,
       crossPlatform: p.crossPlatform || {
@@ -380,7 +382,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       updatedAt: new Date().toISOString(),
     };
     updateProject(updated);
-    addAuditLog(projectId, 'Updated blueprint feature specifications and data entities', 'blueprint');
+    addAuditLog(projectId, 'Updated blueprint specifications and data entities', 'blueprint');
   };
 
   const approveBlueprint = (projectId: string) => {
@@ -397,7 +399,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       updatedAt: new Date().toISOString(),
     };
     updateProject(updated);
-    addAuditLog(projectId, 'Approved project blueprint for full-stack code generation', 'blueprint');
+    addAuditLog(projectId, 'Approved project blueprint for full-stack synthesis', 'blueprint');
   };
 
   const generateAppCode = async (projectId: string) => {
