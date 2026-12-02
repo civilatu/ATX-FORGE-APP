@@ -47,13 +47,13 @@ export const StudioView: React.FC = () => {
   const [isDeployModalOpen, setIsDeployModalOpen] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
 
+  const files = activeProject?.files || [];
+  const selectedFile = files.find((f) => f.path === selectedFilePath) || files[0];
+  const [fileContent, setFileContent] = useState(selectedFile ? selectedFile.content : '');
+
   if (!activeProject) {
     return null;
   }
-
-  const files = activeProject.files || [];
-  const selectedFile = files.find((f) => f.path === selectedFilePath) || files[0];
-  const [fileContent, setFileContent] = useState(selectedFile ? selectedFile.content : '');
 
   // Keep content in sync when switching files
   const handleSelectFile = (path: string) => {

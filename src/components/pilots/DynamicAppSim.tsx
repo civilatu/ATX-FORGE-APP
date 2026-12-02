@@ -229,7 +229,7 @@ export const DynamicAppSim: React.FC<{ project: Project }> = ({ project }) => {
                 ) : (
                   <tr>
                     <td colSpan={4} className="p-5 text-center text-slate-500">
-                      No records found matching "{searchQuery}"
+                      No records found matching &quot;{searchQuery}&quot;
                     </td>
                   </tr>
                 )}

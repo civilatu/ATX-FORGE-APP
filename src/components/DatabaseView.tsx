@@ -231,7 +231,7 @@ export const DatabaseView: React.FC = () => {
                           colSpan={activeTable.fields.length + 1}
                           className="p-6 text-center text-slate-500 text-xs font-sans"
                         >
-                          No records in this table. Click "Insert Record" above to add data.
+                          No records in this table. Click &quot;Insert Record&quot; above to add data.
                         </td>
                       </tr>
                     ) : (

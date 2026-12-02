@@ -172,7 +172,7 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({
                     Tap the <strong className="text-white">three dots (⋮)</strong> at the top-right corner.
                   </li>
                   <li>
-                    Tap <strong className="text-emerald-400">"Install app"</strong> or <strong className="text-emerald-400">"Add to Home screen"</strong>.
+                    Tap <strong className="text-emerald-400">&quot;Install app&quot;</strong> or <strong className="text-emerald-400">&quot;Add to Home screen&quot;</strong>.
                   </li>
                   <li>Confirm installation. The ATX AppForge icon will appear on your phone screen!</li>
                 </ol>
@@ -191,7 +191,7 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({
                     Tap the <strong className="text-white">Share button</strong> (square with arrow pointing up <span className="text-sky-400">⎋</span>).
                   </li>
                   <li>
-                    Scroll down the menu and tap <strong className="text-sky-400">"Add to Home Screen"</strong> (with the ➕ icon).
+                    Scroll down the menu and tap <strong className="text-sky-400">&quot;Add to Home Screen&quot;</strong> (with the ➕ icon).
                   </li>
                   <li>Tap <strong className="text-white">Add</strong>. It will install as a full-screen app on your iPhone!</li>
                 </ol>
