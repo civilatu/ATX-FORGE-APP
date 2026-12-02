@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { ProjectBlueprint, BlueprintFeature, DatabaseTable } from '../types';
+import { refineBlueprintWithAi } from '../lib/aiEngine';
 import {
   Sparkles,
   Send,
@@ -70,49 +71,16 @@ export const BlueprintView: React.FC = () => {
       { role: 'user', text: userText, time: 'Just now' },
     ]);
 
-    // Simulate AI requirement understanding and blueprint enhancement
+    // Apply AI requirement analysis and architectural enhancement
     setTimeout(() => {
-      const lower = userText.toLowerCase();
-      let reply = `Understood. I have analyzed your request regarding "${userText}". I've updated the roadmap and ensured our architecture supports this capability.`;
-
-      // If user asks to add something like notifications or payments
-      if (lower.includes('payment') || lower.includes('billing')) {
-        const newFeat: BlueprintFeature = {
-          id: `feat-${Date.now()}`,
-          title: 'Integrated Payment Gateway & Billing',
-          description: 'Secure checkout, automated invoice generation, and transaction webhook verification.',
-          priority: 'must_have',
-          complexity: 'medium',
-          status: 'planned',
-        };
-        const updatedBp: ProjectBlueprint = {
-          ...bp,
-          features: [...bp.features, newFeat],
-        };
-        saveBlueprint(activeProject.id, updatedBp);
-        reply = `Added "Integrated Payment Gateway & Billing" as a Must-Have feature in your application blueprint!`;
-      } else if (lower.includes('notification') || lower.includes('alert')) {
-        const newFeat: BlueprintFeature = {
-          id: `feat-${Date.now()}`,
-          title: 'Real-time Alerts & Notification Center',
-          description: 'In-app notification bell, sound alerts for crucial events, and email digests.',
-          priority: 'should_have',
-          complexity: 'low',
-          status: 'planned',
-        };
-        const updatedBp: ProjectBlueprint = {
-          ...bp,
-          features: [...bp.features, newFeat],
-        };
-        saveBlueprint(activeProject.id, updatedBp);
-        reply = `Added "Real-time Alerts & Notification Center" to your application blueprint!`;
-      }
+      const { updatedBlueprint, aiResponse } = refineBlueprintWithAi(bp, userText);
+      saveBlueprint(activeProject.id, updatedBlueprint);
 
       setMessages((prev) => [
         ...prev,
-        { role: 'assistant', text: reply, time: 'Just now' },
+        { role: 'assistant', text: aiResponse, time: 'Just now' },
       ]);
-    }, 700);
+    }, 500);
   };
 
   const handleApproveAndBuild = async () => {

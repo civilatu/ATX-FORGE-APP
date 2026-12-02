@@ -8,6 +8,8 @@ import { PassmasterCbtSim } from './pilots/PassmasterCbtSim';
 import { AtsFashionSim } from './pilots/AtsFashionSim';
 import { AtxMarketSim } from './pilots/AtxMarketSim';
 import { AtxTechCorpSim } from './pilots/AtxTechCorpSim';
+import { DynamicAppSim } from './pilots/DynamicAppSim';
+import { refineBlueprintWithAi, generateFullAppCode } from '../lib/aiEngine';
 import { DeployModal } from './DeployModal';
 import {
   FileCode2,
@@ -92,18 +94,23 @@ export const StudioView: React.FC = () => {
   };
 
   const handleAiRefinement = () => {
-    if (!aiCommand.trim()) return;
+    if (!aiCommand.trim() || !activeProject.blueprint) return;
     setIsFixing(true);
     setTimeout(() => {
-      const modified = `${fileContent}\n\n// AI Update: Applied "${aiCommand}"\n// Enhanced responsive styles & parameters at ${new Date().toLocaleTimeString()}\n`;
-      setFileContent(modified);
-      const updatedFiles = files.map((f) =>
-        f.path === selectedFilePath ? { ...f, content: modified } : f
-      );
-      updateProject({ ...activeProject, files: updatedFiles });
+      const { updatedBlueprint } = refineBlueprintWithAi(activeProject.blueprint!, aiCommand);
+      const generated = generateFullAppCode(updatedBlueprint);
+      const mainPage = generated.find((g) => g.path === 'src/app/page.tsx');
+      if (mainPage && selectedFilePath === 'src/app/page.tsx') {
+        setFileContent(mainPage.content);
+      }
+      updateProject({
+        ...activeProject,
+        blueprint: updatedBlueprint,
+        files: generated,
+      });
       setAiCommand('');
       setIsFixing(false);
-    }, 700);
+    }, 600);
   };
 
   const handleDeploySuccess = (deployedUrl: string) => {
@@ -141,65 +148,8 @@ export const StudioView: React.FC = () => {
       return <AtxTechCorpSim />;
     }
 
-    // Generic Fallback Preview
-    return (
-      <div className="w-full bg-slate-950 rounded-xl border border-slate-800 shadow-2xl overflow-hidden min-h-[550px] flex flex-col">
-        <header
-          className="border-b border-slate-800 px-5 py-3.5 flex items-center justify-between"
-          style={{ backgroundColor: bp?.designTheme?.secondaryColor || '#0f172a' }}
-        >
-          <div className="flex items-center gap-2.5">
-            <div
-              className="w-7 h-7 rounded-lg flex items-center justify-center font-bold text-white text-xs shadow-md"
-              style={{ backgroundColor: bp?.designTheme?.primaryColor || '#0e8ce9' }}
-            >
-              {bp?.appName?.charAt(0) || 'A'}
-            </div>
-            <span className="font-bold text-sm text-white">{bp?.appName}</span>
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            {bp?.navigation.slice(0, 3).map((item, idx) => (
-              <span
-                key={idx}
-                className="px-2 py-1 rounded text-[11px] font-medium text-slate-300 hover:text-white cursor-pointer"
-              >
-                {item.label}
-              </span>
-            ))}
-          </div>
-        </header>
-
-        <div className="p-6 space-y-6 flex-1">
-          <div className="rounded-xl p-5 border border-slate-800/80 bg-slate-900/60">
-            <span className="text-[10px] uppercase font-bold text-brand-400 tracking-wider">
-              {bp?.category?.replace('_', ' ')}
-            </span>
-            <h2 className="text-xl font-bold text-white mt-1">{bp?.tagline}</h2>
-            <p className="text-xs text-slate-400 mt-2 leading-relaxed">{bp?.summary}</p>
-          </div>
-
-          <div className="space-y-2">
-            <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-              Active Modules
-            </h4>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {bp?.features.map((feat) => (
-                <div
-                  key={feat.id}
-                  className="p-3 rounded-lg bg-slate-900 border border-slate-800 text-xs"
-                >
-                  <div className="font-semibold text-white">{feat.title}</div>
-                  <div className="text-[11px] text-slate-400 mt-0.5 line-clamp-2">
-                    {feat.description}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    );
+    // Dynamic Interactive Canvas for Custom Apps
+    return <DynamicAppSim project={activeProject} />;
   };
 
   return (

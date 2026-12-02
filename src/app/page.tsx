@@ -60,8 +60,8 @@ function MainAppShell() {
       <InstallAppModal
         isOpen={isInstallOpen}
         onClose={() => setIsInstallOpen(false)}
-        networkIp="10.219.249.144"
-        httpsUrl="https://gentle-rat-64.loca.lt"
+        networkIp="10.151.247.144"
+        httpsUrl="https://painted-nextel-courier-exterior.trycloudflare.com"
       />
     </div>
   );

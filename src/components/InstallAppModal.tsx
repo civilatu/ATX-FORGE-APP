@@ -19,6 +19,7 @@ interface InstallAppModalProps {
   onClose: () => void;
   networkIp: string;
   httpsUrl?: string;
+  tunnelPassword?: string;
 }
 
 export const InstallAppModal: React.FC<InstallAppModalProps> = ({
@@ -26,8 +27,10 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({
   onClose,
   networkIp,
   httpsUrl,
+  tunnelPassword,
 }) => {
   const [copied, setCopied] = useState(false);
+  const [copiedPass, setCopiedPass] = useState(false);
   const [activeDevice, setActiveDevice] = useState<'android' | 'iphone'>('android');
 
   if (!isOpen) return null;
@@ -41,6 +44,14 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({
     navigator.clipboard.writeText(targetUrl);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleCopyPass = () => {
+    if (tunnelPassword) {
+      navigator.clipboard.writeText(tunnelPassword);
+      setCopiedPass(true);
+      setTimeout(() => setCopiedPass(false), 2000);
+    }
   };
 
   return (
@@ -87,20 +98,36 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({
               <p className="text-[11px] text-slate-400 leading-normal">
                 Point your phone camera at the QR code to open the app directly without typing.
               </p>
-              <div className="flex items-center gap-1.5 pt-1">
-                <input
-                  type="text"
-                  readOnly
-                  value={mobileUrl}
-                  className="bg-slate-900 border border-slate-800 text-[11px] font-mono text-slate-300 rounded-lg px-2 py-1 flex-1 max-w-[170px] truncate"
-                />
-                <button
-                  onClick={handleCopy}
-                  className="p-1.5 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-300 hover:text-white transition-colors"
-                  title="Copy link"
-                >
-                  {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                </button>
+              <div className="space-y-1.5 pt-1">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[10px] text-slate-400 font-medium">Link:</span>
+                  <input
+                    type="text"
+                    readOnly
+                    value={targetUrl}
+                    className="bg-slate-900 border border-slate-800 text-[11px] font-mono text-slate-300 rounded-lg px-2 py-1 flex-1 max-w-[170px] truncate"
+                  />
+                  <button
+                    onClick={handleCopy}
+                    className="p-1.5 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-300 hover:text-white transition-colors"
+                    title="Copy link"
+                  >
+                    {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                  </button>
+                </div>
+                {tunnelPassword && (
+                  <div className="flex items-center gap-1.5 bg-brand-500/10 border border-brand-500/20 rounded-lg px-2 py-1 text-[11px]">
+                    <span className="text-slate-300 font-medium">Password:</span>
+                    <span className="font-mono font-bold text-brand-300">{tunnelPassword}</span>
+                    <button
+                      onClick={handleCopyPass}
+                      className="ml-auto p-1 hover:bg-brand-500/20 rounded text-brand-400 hover:text-white transition-colors"
+                      title="Copy password"
+                    >
+                      {copiedPass ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           </div>
