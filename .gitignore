@@ -33,3 +33,6 @@ next-env.d.ts
 # local tunnel binaries & ephemeral state
 cloudflared.exe
 scripts/tunnel-live.json
+
+# netlify
+.netlify
